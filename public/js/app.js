@@ -3,7 +3,8 @@ const state = {
   students: [],
   teachers: [],
   modalities: [],
-  enrollments: []
+  enrollments: [],
+  plans: []
 };
 
 const selectors = {
@@ -16,7 +17,8 @@ const selectors = {
   enrollmentsTable: document.querySelector("#enrollmentsTable"),
   modalityTeacherSelect: document.querySelector("#modalityTeacherSelect"),
   enrollmentStudentSelect: document.querySelector("#enrollmentStudentSelect"),
-  enrollmentModalitySelect: document.querySelector("#enrollmentModalitySelect")
+  enrollmentModalitySelect: document.querySelector("#enrollmentModalitySelect"),
+  enrollmentPlanSelect: document.querySelector("#enrollmentPlanSelect")
 };
 
 function formToObject(form) {
@@ -51,6 +53,17 @@ function badge(value, isConfirmed) {
   return `<span class="badge badge--${modifier}">${value || label}</span>`;
 }
 
+function enrollmentStatusLabel(status) {
+  const labels = {
+    pending_release: "Aguardando liberacao",
+    active: "Liberada",
+    rejected: "Recusada",
+    cancelled: "Cancelada"
+  };
+
+  return labels[status] || status;
+}
+
 function renderStats() {
   if (!selectors.stats) return;
 
@@ -58,7 +71,8 @@ function renderStats() {
     ["Alunos", state.students.length],
     ["Professores", state.teachers.length],
     ["Modalidades", state.modalities.length],
-    ["Matriculas", state.enrollments.length]
+    ["Matriculas", state.enrollments.length],
+    ["Aguardando", state.enrollments.filter((item) => item.status === "pending_release").length]
   ];
 
   selectors.stats.innerHTML = cards
@@ -82,6 +96,8 @@ function renderTables() {
     <tr>
       <td data-label="Nome">${escapeHtml(student.full_name)}</td>
       <td data-label="Email">${escapeHtml(student.email)}</td>
+      <td data-label="Modalidade">${escapeHtml(student.modalities || "Sem matricula")}</td>
+      <td data-label="Plano">${escapeHtml(student.plans || "Sem plano")}</td>
       <td data-label="Status">${badge(escapeHtml(student.status), true)}</td>
       <td data-label="Confirmacao">${badge(null, Boolean(student.email_confirmed))}</td>
     </tr>
@@ -115,8 +131,9 @@ function renderTables() {
     <tr>
       <td data-label="Aluno">${escapeHtml(enrollment.student_name)}</td>
       <td data-label="Modalidade">${escapeHtml(enrollment.modality_name)}</td>
-      <td data-label="Status">${badge(escapeHtml(enrollment.status), true)}</td>
-      <td data-label="Entrada">${new Date(enrollment.created_at).toLocaleDateString("pt-BR")}</td>
+      <td data-label="Plano">${escapeHtml(enrollment.plan_name || "Sem plano")}</td>
+      <td data-label="Valor pago">R$ ${Number(enrollment.paid_amount || 0).toFixed(2)}</td>
+      <td data-label="Status">${badge(escapeHtml(enrollmentStatusLabel(enrollment.status)), enrollment.status === "active")}</td>
     </tr>
   `).join("");
   }
@@ -128,22 +145,25 @@ function render() {
   renderSelect(selectors.modalityTeacherSelect, state.teachers, "Professor responsavel");
   renderSelect(selectors.enrollmentStudentSelect, state.students, "Selecione o aluno");
   renderSelect(selectors.enrollmentModalitySelect, state.modalities, "Selecione a modalidade", "name");
+  renderSelect(selectors.enrollmentPlanSelect, state.plans, "Selecione o plano", "name");
   renderTables();
 }
 
 async function loadDashboard() {
   // Carrega os recursos REST em paralelo para deixar a interface responsiva.
-  const [students, teachers, modalities, enrollments] = await Promise.all([
+  const [students, teachers, modalities, enrollments, plans] = await Promise.all([
     api.get("/students"),
     api.get("/teachers"),
     api.get("/modalities"),
-    api.get("/enrollments")
+    api.get("/enrollments"),
+    api.get("/plans")
   ]);
 
   state.students = students;
   state.teachers = teachers;
   state.modalities = modalities;
   state.enrollments = enrollments;
+  state.plans = plans;
   render();
 }
 
@@ -162,14 +182,20 @@ function bindForm(formId, endpoint, successMessage, options = {}) {
     event.preventDefault();
 
     try {
-      await api.post(endpoint, formToObject(event.currentTarget));
-      event.currentTarget.reset();
+      const form = event.currentTarget;
+      const response = await api.post(endpoint, formToObject(form));
 
       if (options.redirectTo) {
-        window.location.href = options.redirectTo;
+        const redirectTo = typeof options.redirectTo === "function"
+          ? options.redirectTo(form, response)
+          : options.redirectTo;
+
+        form.reset();
+        window.location.href = redirectTo;
         return;
       }
 
+      form.reset();
       showToast(successMessage);
       await loadDashboard();
     } catch (error) {
@@ -182,8 +208,19 @@ bindNavigation();
 bindForm("#studentForm", "/students", "Aluno cadastrado e email enviado.", {
   redirectTo: "/cadastro-sucesso.html"
 });
-bindForm("#teacherForm", "/teachers", "Professor cadastrado e email enviado.");
+bindForm("#teacherForm", "/teachers", "Professor cadastrado e email enviado.", {
+  redirectTo: "/professor-sucesso.html"
+});
 bindForm("#modalityForm", "/modalities", "Modalidade cadastrada.");
-bindForm("#enrollmentForm", "/enrollments", "Matricula cadastrada.");
+bindForm("#enrollmentForm", "/enrollments", "Matricula enviada para liberacao.", {
+  redirectTo: (form) => {
+    const modality = form.elements.modality_id.selectedOptions[0]?.textContent || "Modalidade";
+    const plan = form.elements.plan_id.selectedOptions[0]?.textContent || "Plano";
+    const amount = form.elements.paid_amount.value || "0";
+    const params = new URLSearchParams({ modality, plan, amount });
+
+    return `/matricula-enviada.html?${params.toString()}`;
+  }
+});
 
 loadDashboard().catch((error) => showToast(error.message, "error"));

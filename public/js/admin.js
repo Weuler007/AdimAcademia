@@ -2,7 +2,9 @@ const adminState = {
   students: [],
   teachers: [],
   modalities: [],
-  enrollments: []
+  enrollments: [],
+  plans: [],
+  accounting: []
 };
 
 const adminEls = {
@@ -19,7 +21,9 @@ const adminEls = {
   enrollmentsTable: document.querySelector("#adminEnrollmentsTable"),
   modalityTeacherSelect: document.querySelector("#adminModalityTeacherSelect"),
   enrollmentStudentSelect: document.querySelector("#adminEnrollmentStudentSelect"),
-  enrollmentModalitySelect: document.querySelector("#adminEnrollmentModalitySelect")
+  enrollmentModalitySelect: document.querySelector("#adminEnrollmentModalitySelect"),
+  enrollmentPlanSelect: document.querySelector("#adminEnrollmentPlanSelect"),
+  accountingTable: document.querySelector("#adminAccountingTable")
 };
 
 function formToObject(form) {
@@ -50,17 +54,21 @@ function fillSelect(select, rows, placeholder, labelKey = "full_name") {
 }
 
 async function loadAdminData() {
-  const [students, teachers, modalities, enrollments] = await Promise.all([
+  const [students, teachers, modalities, enrollments, plans, accounting] = await Promise.all([
     api.get("/students"),
     api.get("/teachers"),
     api.get("/modalities"),
-    api.get("/enrollments")
+    api.get("/enrollments"),
+    api.get("/plans"),
+    api.get("/accounting")
   ]);
 
   adminState.students = students;
   adminState.teachers = teachers;
   adminState.modalities = modalities;
   adminState.enrollments = enrollments;
+  adminState.plans = plans;
+  adminState.accounting = accounting;
   renderAdmin();
 }
 
@@ -68,11 +76,14 @@ function renderAdmin() {
   fillSelect(adminEls.modalityTeacherSelect, adminState.teachers, "Professor responsavel");
   fillSelect(adminEls.enrollmentStudentSelect, adminState.students, "Selecione o aluno");
   fillSelect(adminEls.enrollmentModalitySelect, adminState.modalities, "Selecione a modalidade", "name");
+  fillSelect(adminEls.enrollmentPlanSelect, adminState.plans, "Selecione o plano", "name");
 
   adminEls.studentsTable.innerHTML = adminState.students.map((student) => `
     <tr>
       <td data-label="Nome">${escapeHtml(student.full_name)}</td>
       <td data-label="Email">${escapeHtml(student.email)}</td>
+      <td data-label="Modalidade">${escapeHtml(student.modalities || "Sem matricula")}</td>
+      <td data-label="Plano">${escapeHtml(student.plans || "Sem plano")}</td>
       <td data-label="Status">${escapeHtml(student.status)}</td>
       <td data-label="Acoes">${actionButtons("student", student.id)}</td>
     </tr>
@@ -100,14 +111,27 @@ function renderAdmin() {
     <tr>
       <td data-label="Aluno">${escapeHtml(enrollment.student_name)}</td>
       <td data-label="Modalidade">${escapeHtml(enrollment.modality_name)}</td>
+      <td data-label="Plano">${escapeHtml(enrollment.plan_name || "Sem plano")}</td>
+      <td data-label="Pago">R$ ${Number(enrollment.paid_amount || 0).toFixed(2)}</td>
       <td data-label="Status">
         <select class="compact-input" data-status-id="${enrollment.id}">
-          <option value="active" ${enrollment.status === "active" ? "selected" : ""}>Ativa</option>
-          <option value="paused" ${enrollment.status === "paused" ? "selected" : ""}>Pausada</option>
+          <option value="pending_release" ${enrollment.status === "pending_release" ? "selected" : ""}>Aguardando</option>
+          <option value="active" ${enrollment.status === "active" ? "selected" : ""}>Liberada</option>
+          <option value="rejected" ${enrollment.status === "rejected" ? "selected" : ""}>Recusada</option>
           <option value="cancelled" ${enrollment.status === "cancelled" ? "selected" : ""}>Cancelada</option>
         </select>
       </td>
       <td data-label="Acoes">${actionButtons("enrollment", enrollment.id, false)}</td>
+    </tr>
+  `).join("");
+
+  adminEls.accountingTable.innerHTML = adminState.accounting.map((entry) => `
+    <tr>
+      <td data-label="Aluno">${escapeHtml(entry.student_name)}</td>
+      <td data-label="Plano">${escapeHtml(entry.plan_name || "Sem plano")}</td>
+      <td data-label="Valor">R$ ${Number(entry.amount || 0).toFixed(2)}</td>
+      <td data-label="Descricao">${escapeHtml(entry.description)}</td>
+      <td data-label="Data">${new Date(entry.created_at).toLocaleDateString("pt-BR")}</td>
     </tr>
   `).join("");
 }

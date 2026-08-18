@@ -11,9 +11,17 @@ const router = express.Router();
 router.get("/", async (_req, res, next) => {
   try {
     const [students] = await pool.execute(
-      `SELECT id, full_name, email, phone, birth_date, status, email_confirmed, created_at
-       FROM students
-       ORDER BY created_at DESC`
+      `SELECT s.id, s.full_name, s.email, s.phone, s.birth_date, s.status,
+              s.email_confirmed, s.created_at,
+              GROUP_CONCAT(DISTINCT m.name ORDER BY m.name SEPARATOR ', ') AS modalities,
+              GROUP_CONCAT(DISTINCT p.name ORDER BY p.name SEPARATOR ', ') AS plans
+       FROM students s
+       LEFT JOIN enrollments e ON e.student_id = s.id
+       LEFT JOIN modalities m ON m.id = e.modality_id
+       LEFT JOIN plans p ON p.id = e.plan_id
+       GROUP BY s.id, s.full_name, s.email, s.phone, s.birth_date, s.status,
+                s.email_confirmed, s.created_at
+       ORDER BY s.created_at DESC`
     );
 
     res.json(students);

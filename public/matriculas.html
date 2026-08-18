@@ -31,7 +31,7 @@
         <header class="page-title">
           <p class="eyebrow">Vinculos</p>
           <h1>Matriculas</h1>
-          <p>Associe alunos ativos as modalidades disponiveis da academia.</p>
+          <p>Escolha modalidade e plano, informe o valor pago e aguarde a liberacao.</p>
         </header>
 
         <section class="stats" id="stats"></section>
@@ -40,14 +40,24 @@
         <section class="panel is-visible">
           <div class="panel__header">
             <div>
-              <p class="eyebrow">Nova matricula</p>
-              <h2>Aluno e modalidade</h2>
+              <p class="eyebrow">Nova solicitacao</p>
+              <h2>Aluno, plano e pagamento</h2>
             </div>
           </div>
           <form class="form-grid" id="enrollmentForm">
             <select name="student_id" id="enrollmentStudentSelect" required></select>
             <select name="modality_id" id="enrollmentModalitySelect" required></select>
-            <button type="submit">Matricular</button>
+            <select name="plan_id" id="enrollmentPlanSelect" required></select>
+            <input name="paid_amount" type="number" min="0" step="0.01" placeholder="Valor pago" required />
+            <select name="payment_method">
+              <option value="">Forma de pagamento</option>
+              <option value="Pix">Pix</option>
+              <option value="Cartao">Cartao</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Transferencia">Transferencia</option>
+            </select>
+            <input name="payment_reference" placeholder="Referencia/comprovante" />
+            <button type="submit">Enviar para liberacao</button>
           </form>
         </section>
 
@@ -62,7 +72,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Aluno</th><th>Modalidade</th><th>Status</th><th>Entrada</th></tr>
+                <tr><th>Aluno</th><th>Modalidade</th><th>Plano</th><th>Valor pago</th><th>Status</th></tr>
               </thead>
               <tbody id="enrollmentsTable"></tbody>
             </table>

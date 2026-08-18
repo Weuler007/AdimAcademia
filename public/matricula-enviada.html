@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matricula enviada - GymForceproject</title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body>
+    <main class="success-page">
+      <section class="success-panel">
+        <span class="brand__mark">GF</span>
+        <p class="eyebrow">Aguardando liberacao</p>
+        <h1>Solicitacao enviada</h1>
+        <p>
+          Sua matricula foi registrada com plano e valor informado. A equipe
+          vai conferir o pagamento e liberar o acesso no sistema.
+        </p>
+        <dl class="success-summary">
+          <div>
+            <dt>Modalidade</dt>
+            <dd id="summaryModality">A definir</dd>
+          </div>
+          <div>
+            <dt>Plano</dt>
+            <dd id="summaryPlan">A definir</dd>
+          </div>
+          <div>
+            <dt>Valor informado</dt>
+            <dd id="summaryAmount">R$ 0.00</dd>
+          </div>
+        </dl>
+        <div class="success-actions">
+          <a class="ghost-button" href="/matriculas.html">Enviar outra matricula</a>
+          <a class="ghost-button" href="/index.html">Voltar ao inicio</a>
+        </div>
+      </section>
+    </main>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      document.querySelector("#summaryModality").textContent = params.get("modality") || "A definir";
+      document.querySelector("#summaryPlan").textContent = params.get("plan") || "A definir";
+      document.querySelector("#summaryAmount").textContent = `R$ ${Number(params.get("amount") || 0).toFixed(2)}`;
+    </script>
+  </body>
+</html>

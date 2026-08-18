@@ -39,11 +39,26 @@ CREATE TABLE IF NOT EXISTS modalities (
     ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS plans (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  price DECIMAL(10,2) NOT NULL,
+  duration_days INT NOT NULL DEFAULT 30,
+  description VARCHAR(180),
+  status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS enrollments (
   id INT AUTO_INCREMENT PRIMARY KEY,
   student_id INT NOT NULL,
   modality_id INT NOT NULL,
-  status ENUM('active', 'paused', 'cancelled') NOT NULL DEFAULT 'active',
+  plan_id INT,
+  paid_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+  payment_method VARCHAR(60),
+  payment_reference VARCHAR(120),
+  status ENUM('pending_release', 'active', 'rejected', 'cancelled') NOT NULL DEFAULT 'pending_release',
+  approved_at DATETIME,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_student_modality (student_id, modality_id),
   CONSTRAINT fk_enrollments_student
@@ -51,6 +66,26 @@ CREATE TABLE IF NOT EXISTS enrollments (
     ON DELETE CASCADE,
   CONSTRAINT fk_enrollments_modality
     FOREIGN KEY (modality_id) REFERENCES modalities(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_enrollments_plan
+    FOREIGN KEY (plan_id) REFERENCES plans(id)
+    ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS accounting_entries (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  enrollment_id INT NOT NULL,
+  student_id INT NOT NULL,
+  plan_id INT,
+  amount DECIMAL(10,2) NOT NULL,
+  entry_type ENUM('income') NOT NULL DEFAULT 'income',
+  description VARCHAR(180) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_accounting_enrollment
+    FOREIGN KEY (enrollment_id) REFERENCES enrollments(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_accounting_student
+    FOREIGN KEY (student_id) REFERENCES students(id)
     ON DELETE CASCADE
 );
 
@@ -91,3 +126,10 @@ VALUES
   ('Muay Thai', 'Treino de luta em pe com foco em tecnica e resistencia.', 'Seg, Qua e Sex - 20h', 24),
   ('Boxe', 'Tecnica de punhos, esquiva, footwork e condicionamento.', 'Ter e Qui - 20h', 22)
 ON DUPLICATE KEY UPDATE description = VALUES(description);
+
+INSERT INTO plans (name, price, duration_days, description)
+VALUES
+  ('Mensal', 129.90, 30, 'Acesso por 30 dias.'),
+  ('Trimestral', 349.90, 90, 'Plano de 90 dias com valor reduzido.'),
+  ('Semestral', 649.90, 180, 'Plano de 180 dias para alunos recorrentes.')
+ON DUPLICATE KEY UPDATE price = VALUES(price), duration_days = VALUES(duration_days);

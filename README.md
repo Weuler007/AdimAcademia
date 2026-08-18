@@ -77,10 +77,22 @@ http://localhost:3333/modalidades.html
 http://localhost:3333/matriculas.html
 http://localhost:3333/admin.html
 http://localhost:3333/cadastro-sucesso.html
+http://localhost:3333/professor-sucesso.html
+http://localhost:3333/matricula-enviada.html
 ```
 
 Ao cadastrar aluno pela tela publica, o sistema redireciona para `cadastro-sucesso.html`.
 O backend tambem bloqueia cadastro de aluno/professor com email ja usado por outro membro.
+
+## Fluxo de matricula
+
+1. O aluno e cadastrado em `alunos.html`.
+2. Em `matriculas.html`, o usuario escolhe aluno, modalidade e plano.
+3. O usuario informa valor pago, forma de pagamento e referencia/comprovante.
+4. A matricula fica com status `pending_release`.
+5. No `admin.html`, a equipe confere o valor informado.
+6. Ao mudar o status para `active`, o sistema cria uma entrada em `accounting_entries`.
+7. A area de contabilidade no admin lista os valores liberados.
 
 ## Tela administrativa
 
