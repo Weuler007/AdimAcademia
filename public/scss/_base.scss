@@ -1,0 +1,43 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    linear-gradient(135deg, rgba(24, 242, 178, 0.08), transparent 32%),
+    radial-gradient(circle at top right, rgba(64, 169, 255, 0.16), transparent 36%),
+    $color-bg;
+  color: $color-text;
+  font-family: $font-main;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.95rem;
+  border-bottom: 1px solid $color-line;
+  text-align: left;
+}
+
+th {
+  color: $color-muted;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}

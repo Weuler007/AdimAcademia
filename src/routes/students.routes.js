@@ -1,0 +1,115 @@
+const express = require("express");
+const pool = require("../config/database");
+const apiError = require("../utils/apiError");
+const { createEmailConfirmation } = require("../utils/emailConfirmation");
+
+const router = express.Router();
+
+router.get("/", async (_req, res, next) => {
+  try {
+    const [students] = await pool.execute(
+      `SELECT id, full_name, email, phone, birth_date, status, email_confirmed, created_at
+       FROM students
+       ORDER BY created_at DESC`
+    );
+
+    res.json(students);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/:id", async (req, res, next) => {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT id, full_name, email, phone, birth_date, status, email_confirmed, created_at
+       FROM students
+       WHERE id = :id`,
+      { id: req.params.id }
+    );
+
+    if (!rows.length) throw apiError("Aluno nao encontrado", 404);
+    res.json(rows[0]);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/", async (req, res, next) => {
+  try {
+    const { full_name, email, phone, birth_date } = req.body;
+
+    if (!full_name || !email) {
+      throw apiError("Nome completo e email sao obrigatorios");
+    }
+
+    const [result] = await pool.execute(
+      `INSERT INTO students (full_name, email, phone, birth_date)
+       VALUES (:full_name, :email, :phone, :birth_date)`,
+      {
+        full_name,
+        email,
+        phone: phone || null,
+        birth_date: birth_date || null
+      }
+    );
+
+    await createEmailConfirmation({
+      personType: "student",
+      personId: result.insertId,
+      email,
+      name: full_name
+    });
+
+    res.status(201).json({
+      id: result.insertId,
+      message: "Aluno cadastrado. Email de confirmacao enviado."
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.put("/:id", async (req, res, next) => {
+  try {
+    const { full_name, email, phone, birth_date, status } = req.body;
+
+    const [result] = await pool.execute(
+      `UPDATE students
+       SET full_name = :full_name,
+           email = :email,
+           phone = :phone,
+           birth_date = :birth_date,
+           status = :status
+       WHERE id = :id`,
+      {
+        id: req.params.id,
+        full_name,
+        email,
+        phone: phone || null,
+        birth_date: birth_date || null,
+        status: status || "active"
+      }
+    );
+
+    if (!result.affectedRows) throw apiError("Aluno nao encontrado", 404);
+    res.json({ message: "Aluno atualizado" });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const [result] = await pool.execute("DELETE FROM students WHERE id = :id", {
+      id: req.params.id
+    });
+
+    if (!result.affectedRows) throw apiError("Aluno nao encontrado", 404);
+    res.json({ message: "Aluno removido" });
+  } catch (error) {
+    next(error);
+  }
+});
+
+module.exports = router;

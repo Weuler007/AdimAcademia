@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GymForceproject</title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand__mark">GF</span>
+          <div>
+            <strong>GymForceproject</strong>
+            <small>Core fitness system</small>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav__item is-active" data-view="students">Alunos</button>
+          <button class="nav__item" data-view="teachers">Professores</button>
+          <button class="nav__item" data-view="modalities">Modalidades</button>
+          <button class="nav__item" data-view="enrollments">Matriculas</button>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Academia conectada</p>
+            <h1>GymForceproject</h1>
+            <p class="hero__copy">
+              Controle operacional de alunos, professores e modalidades com API REST,
+              MySQL e confirmacao de email.
+            </p>
+          </div>
+          <div class="hero__image" aria-hidden="true"></div>
+        </section>
+
+        <section class="stats" id="stats"></section>
+
+        <section class="panel is-visible" data-panel="students">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Registro</p>
+              <h2>Alunos</h2>
+            </div>
+          </div>
+          <form class="form-grid" id="studentForm">
+            <input name="full_name" placeholder="Nome completo" required />
+            <input name="email" type="email" placeholder="Email" required />
+            <input name="phone" placeholder="Telefone" />
+            <input name="birth_date" type="date" />
+            <button type="submit">Cadastrar aluno</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Nome</th><th>Email</th><th>Status</th><th>Email</th></tr>
+              </thead>
+              <tbody id="studentsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="teachers">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Equipe</p>
+              <h2>Professores</h2>
+            </div>
+          </div>
+          <form class="form-grid" id="teacherForm">
+            <input name="full_name" placeholder="Nome completo" required />
+            <input name="email" type="email" placeholder="Email" required />
+            <input name="phone" placeholder="Telefone" />
+            <input name="specialty" placeholder="Especialidade" required />
+            <button type="submit">Cadastrar professor</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Nome</th><th>Email</th><th>Especialidade</th><th>Email</th></tr>
+              </thead>
+              <tbody id="teachersTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="modalities">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Treinos</p>
+              <h2>Modalidades</h2>
+            </div>
+          </div>
+          <form class="form-grid" id="modalityForm">
+            <input name="name" placeholder="Nome da modalidade" required />
+            <input name="weekly_schedule" placeholder="Horario semanal" />
+            <input name="max_students" type="number" min="1" placeholder="Max. alunos" />
+            <select name="teacher_id" id="modalityTeacherSelect"></select>
+            <textarea name="description" placeholder="Descricao"></textarea>
+            <button type="submit">Cadastrar modalidade</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Modalidade</th><th>Professor</th><th>Horario</th><th>Limite</th></tr>
+              </thead>
+              <tbody id="modalitiesTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="enrollments">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Vinculos</p>
+              <h2>Matriculas</h2>
+            </div>
+          </div>
+          <form class="form-grid" id="enrollmentForm">
+            <select name="student_id" id="enrollmentStudentSelect" required></select>
+            <select name="modality_id" id="enrollmentModalitySelect" required></select>
+            <button type="submit">Matricular</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Aluno</th><th>Modalidade</th><th>Status</th><th>Entrada</th></tr>
+              </thead>
+              <tbody id="enrollmentsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>
