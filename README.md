@@ -91,7 +91,7 @@ O backend tambem bloqueia cadastro de aluno/professor com email ja usado por out
 3. O usuario informa valor pago, forma de pagamento e referencia/comprovante.
 4. A matricula fica com status `pending_release`.
 5. No `admin.html`, a equipe confere o valor informado.
-6. Ao mudar o status para `active`, o sistema cria uma entrada em `accounting_entries`.
+6. Ao clicar em `Liberar pagamento`, o sistema muda o status para `active` e cria uma entrada em `accounting_entries`.
 7. A area de contabilidade no admin lista os valores liberados.
 
 ## Tela administrativa

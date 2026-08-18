@@ -114,14 +114,9 @@ function renderAdmin() {
       <td data-label="Plano">${escapeHtml(enrollment.plan_name || "Sem plano")}</td>
       <td data-label="Pago">R$ ${Number(enrollment.paid_amount || 0).toFixed(2)}</td>
       <td data-label="Status">
-        <select class="compact-input" data-status-id="${enrollment.id}">
-          <option value="pending_release" ${enrollment.status === "pending_release" ? "selected" : ""}>Aguardando</option>
-          <option value="active" ${enrollment.status === "active" ? "selected" : ""}>Liberada</option>
-          <option value="rejected" ${enrollment.status === "rejected" ? "selected" : ""}>Recusada</option>
-          <option value="cancelled" ${enrollment.status === "cancelled" ? "selected" : ""}>Cancelada</option>
-        </select>
+        ${enrollmentStatusLabel(enrollment.status)}
       </td>
-      <td data-label="Acoes">${actionButtons("enrollment", enrollment.id, false)}</td>
+      <td data-label="Acoes">${enrollmentActions(enrollment)}</td>
     </tr>
   `).join("");
 
@@ -134,6 +129,44 @@ function renderAdmin() {
       <td data-label="Data">${new Date(entry.created_at).toLocaleDateString("pt-BR")}</td>
     </tr>
   `).join("");
+}
+
+function enrollmentStatusLabel(status) {
+  const labels = {
+    pending_release: "Aguardando liberacao",
+    active: "Liberada",
+    rejected: "Recusada",
+    cancelled: "Cancelada"
+  };
+
+  return labels[status] || status;
+}
+
+function enrollmentActions(enrollment) {
+  const approvalButtons = enrollment.status === "pending_release"
+    ? `
+      <button class="mini-button" type="button" data-status-update="active" data-id="${enrollment.id}">
+        Liberar pagamento
+      </button>
+      <button class="mini-button" type="button" data-status-update="rejected" data-id="${enrollment.id}">
+        Recusar
+      </button>
+    `
+    : "";
+
+  const cancelButton = enrollment.status !== "cancelled"
+    ? `<button class="mini-button" type="button" data-status-update="cancelled" data-id="${enrollment.id}">Cancelar</button>`
+    : "";
+
+  return `
+    <div class="action-row">
+      ${approvalButtons}
+      ${cancelButton}
+      <button class="mini-button mini-button--danger" type="button" data-delete="enrollment" data-id="${enrollment.id}">
+        Excluir
+      </button>
+    </div>
+  `;
 }
 
 function actionButtons(type, id, canEdit = true) {
@@ -216,10 +249,12 @@ function bindAdminActions() {
   document.addEventListener("click", async (event) => {
     const editType = event.target.dataset.edit;
     const deleteType = event.target.dataset.delete;
+    const statusUpdate = event.target.dataset.statusUpdate;
     const id = event.target.dataset.id;
 
     try {
       if (editType) fillEditForm(editType, id);
+      if (statusUpdate) await updateEnrollmentStatus(id, statusUpdate);
       if (deleteType) await deleteRecord(deleteType, id);
     } catch (error) {
       showAdminToast(error.message, "error");
@@ -238,6 +273,19 @@ function bindAdminActions() {
       showAdminToast(error.message, "error");
     }
   });
+}
+
+async function updateEnrollmentStatus(id, status) {
+  await api.patch(`/enrollments/${id}/status`, { status });
+
+  const messages = {
+    active: "Pagamento liberado e enviado para contabilidade",
+    rejected: "Pagamento recusado",
+    cancelled: "Matricula cancelada"
+  };
+
+  showAdminToast(messages[status] || "Status atualizado");
+  await loadAdminData();
 }
 
 function fillEditForm(type, id) {
