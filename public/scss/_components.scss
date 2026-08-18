@@ -1,12 +1,17 @@
+@use "variables" as *;
+
+// Componentes reutilizaveis: menu, paineis, formularios, tabelas e avisos.
 .brand {
   display: flex;
   gap: 0.85rem;
   align-items: center;
   margin-bottom: 2rem;
+  min-width: 0;
 
   strong,
   small {
     display: block;
+    overflow-wrap: anywhere;
   }
 
   small {
@@ -32,12 +37,14 @@
 }
 
 .nav__item {
+  display: block;
   width: 100%;
   padding: 0.85rem 1rem;
   border: 1px solid transparent;
   border-radius: $radius;
   background: transparent;
   color: $color-muted;
+  text-decoration: none;
   text-align: left;
 
   &.is-active,
@@ -45,6 +52,54 @@
     border-color: rgba(24, 242, 178, 0.38);
     background: rgba(24, 242, 178, 0.09);
     color: $color-text;
+  }
+}
+
+.page-title {
+  border: 1px solid $color-line;
+  border-radius: $radius;
+  padding: 1.5rem;
+  background: linear-gradient(120deg, rgba(17, 24, 39, 0.96), rgba(12, 18, 28, 0.72));
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 4.2rem);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  p:last-child {
+    max-width: 680px;
+    margin-bottom: 0;
+    color: $color-muted;
+  }
+}
+
+.quick-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.quick-card {
+  display: grid;
+  gap: 0.45rem;
+  min-height: 150px;
+  align-content: end;
+  padding: 1rem;
+  border: 1px solid $color-line;
+  border-radius: $radius;
+  background: rgba(15, 22, 34, 0.88);
+  color: $color-text;
+  text-decoration: none;
+
+  &:hover {
+    border-color: rgba(24, 242, 178, 0.5);
+    box-shadow: $shadow-glow;
+  }
+
+  span {
+    color: $color-muted;
   }
 }
 
@@ -98,6 +153,7 @@
 }
 
 .form-grid {
+  // Grid flexivel para formularios de cadastro em todas as paginas.
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
@@ -110,6 +166,8 @@
   }
 
   button {
+    min-height: 44px;
+    padding: 0.75rem 1rem;
     border: 0;
     border-radius: $radius;
     background: linear-gradient(135deg, $color-primary, $color-secondary);
@@ -137,7 +195,8 @@ textarea {
 }
 
 .table-wrap {
-  overflow-x: auto;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .badge {
@@ -186,7 +245,106 @@ textarea {
   }
 }
 
+.admin-area {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid $color-line;
+  border-radius: $radius;
+  padding: 1rem;
+  background: rgba(15, 22, 34, 0.88);
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ghost-button,
+.mini-button {
+  min-height: 36px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid $color-line;
+  border-radius: $radius;
+  background: rgba(3, 9, 18, 0.72);
+  color: $color-text;
+}
+
+.ghost-button:hover,
+.mini-button:hover {
+  border-color: rgba(24, 242, 178, 0.45);
+}
+
+.mini-button--danger {
+  border-color: rgba(255, 95, 122, 0.36);
+  color: $color-danger;
+}
+
+.compact-input {
+  min-height: 36px;
+  padding: 0.45rem 0.6rem;
+}
+
+.success-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1rem;
+}
+
+.success-panel {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  width: min(100%, 560px);
+  border: 1px solid $color-line;
+  border-radius: $radius;
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  background: $color-surface;
+  text-align: center;
+  box-shadow: $shadow-glow;
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  p {
+    color: $color-muted;
+  }
+}
+
+.success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+
+  a {
+    text-decoration: none;
+  }
+}
+
 @media (max-width: 900px) {
+  .brand {
+    justify-content: center;
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+
   .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
@@ -194,14 +352,65 @@ textarea {
       grid-column: span 2;
     }
   }
+
+  .admin-toolbar {
+    align-items: flex-start;
+  }
 }
 
 @media (max-width: 560px) {
+  .brand {
+    text-align: center;
+  }
+
+  .nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nav__item {
+    max-width: 320px;
+    margin-inline: auto;
+  }
+
+  .page-title {
+    text-align: center;
+  }
+
+  .panel__header {
+    display: block;
+    text-align: center;
+  }
+
   .form-grid {
+    max-width: 420px;
+    margin-inline: auto;
     grid-template-columns: 1fr;
 
     textarea {
       grid-column: auto;
     }
+  }
+
+  .quick-pages {
+    max-width: 420px;
+    grid-template-columns: 1fr;
+  }
+
+  .admin-toolbar {
+    display: grid;
+  }
+
+  .action-row {
+    display: grid;
+  }
+
+  .mini-button,
+  .ghost-button {
+    width: 100%;
+  }
+
+  .success-actions {
+    display: grid;
+    width: 100%;
   }
 }

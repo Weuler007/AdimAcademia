@@ -82,3 +82,12 @@ SELECT 'HIIT Neon', 'Condicionamento de alta intensidade.', 'Ter e Qui - 07h', 1
 FROM teachers
 WHERE email = 'caio@gymforce.test'
 ON DUPLICATE KEY UPDATE description = VALUES(description);
+
+INSERT INTO modalities (name, description, weekly_schedule, max_students)
+VALUES
+  ('Musculacao', 'Treinos de forca, hipertrofia e condicionamento.', 'Seg a Sex - 06h as 22h', 40),
+  ('Natacao', 'Aulas em piscina para condicionamento e tecnica.', 'Seg, Qua e Sex - 08h e 18h', 20),
+  ('Jiu jitsu', 'Arte suave com fundamentos, defesa pessoal e sparring.', 'Ter e Qui - 19h', 24),
+  ('Muay Thai', 'Treino de luta em pe com foco em tecnica e resistencia.', 'Seg, Qua e Sex - 20h', 24),
+  ('Boxe', 'Tecnica de punhos, esquiva, footwork e condicionamento.', 'Ter e Qui - 20h', 22)
+ON DUPLICATE KEY UPDATE description = VALUES(description);

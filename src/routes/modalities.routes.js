@@ -1,9 +1,11 @@
 const express = require("express");
 const pool = require("../config/database");
 const apiError = require("../utils/apiError");
+const { requireAdminPassword } = require("../middlewares/admin.middleware");
 
 const router = express.Router();
 
+// Lista modalidades com o nome do professor responsavel, quando houver.
 router.get("/", async (_req, res, next) => {
   try {
     const [modalities] = await pool.execute(
@@ -44,7 +46,7 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", requireAdminPassword, async (req, res, next) => {
   try {
     const { name, description, weekly_schedule, max_students, teacher_id } = req.body;
 
@@ -73,7 +75,7 @@ router.put("/:id", async (req, res, next) => {
   }
 });
 
-router.delete("/:id", async (req, res, next) => {
+router.delete("/:id", requireAdminPassword, async (req, res, next) => {
   try {
     const [result] = await pool.execute("DELETE FROM modalities WHERE id = :id", {
       id: req.params.id

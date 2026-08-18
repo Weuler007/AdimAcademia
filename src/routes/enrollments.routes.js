@@ -1,9 +1,11 @@
 const express = require("express");
 const pool = require("../config/database");
 const apiError = require("../utils/apiError");
+const { requireAdminPassword } = require("../middlewares/admin.middleware");
 
 const router = express.Router();
 
+// Lista matriculas ja unindo aluno e modalidade para facilitar a tela.
 router.get("/", async (_req, res, next) => {
   try {
     const [enrollments] = await pool.execute(
@@ -46,7 +48,7 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-router.patch("/:id/status", async (req, res, next) => {
+router.patch("/:id/status", requireAdminPassword, async (req, res, next) => {
   try {
     const { status } = req.body;
 
@@ -61,6 +63,19 @@ router.patch("/:id/status", async (req, res, next) => {
 
     if (!result.affectedRows) throw apiError("Matricula nao encontrada", 404);
     res.json({ message: "Status da matricula atualizado" });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/:id", requireAdminPassword, async (req, res, next) => {
+  try {
+    const [result] = await pool.execute("DELETE FROM enrollments WHERE id = :id", {
+      id: req.params.id
+    });
+
+    if (!result.affectedRows) throw apiError("Matricula nao encontrada", 404);
+    res.json({ message: "Matricula removida" });
   } catch (error) {
     next(error);
   }

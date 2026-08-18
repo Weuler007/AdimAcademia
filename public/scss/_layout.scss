@@ -1,10 +1,13 @@
+@use "variables" as *;
+
+// Estrutura principal: painel lateral fixo e area de trabalho responsiva.
 .app-shell {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   min-height: 100vh;
 }
 
-.sidebar {
+.side-panel {
   position: sticky;
   top: 0;
   height: 100vh;
@@ -17,10 +20,12 @@
 .workspace {
   display: grid;
   gap: 1rem;
+  min-width: 0;
   padding: 1.5rem;
 }
 
 .hero {
+  // Bloco visual da pagina inicial com imagem gratuita do Unsplash.
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: 1rem;
@@ -55,7 +60,7 @@
   min-height: 100%;
   background:
     linear-gradient(90deg, rgba(17, 24, 39, 0.2), rgba(6, 7, 13, 0.95)),
-    url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80") center/cover;
+    url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&fm=webp&w=640&q=58") center/cover;
 }
 
 .stats {
@@ -69,9 +74,20 @@
     grid-template-columns: 1fr;
   }
 
-  .sidebar {
+  .side-panel {
     position: static;
     height: auto;
+    border-right: 0;
+    border-bottom: 1px solid $color-line;
+  }
+
+  .nav {
+    grid-template-columns: repeat(auto-fit, minmax(132px, max-content));
+    justify-content: center;
+  }
+
+  .nav__item {
+    text-align: center;
   }
 
   .hero {
@@ -89,8 +105,39 @@
 
 @media (max-width: 560px) {
   .workspace,
-  .sidebar {
+  .side-panel {
+    width: min(100%, 560px);
+    margin-inline: auto;
     padding: 1rem;
+  }
+
+  .hero > div:first-child,
+  .page-title {
+    padding: 1rem;
+  }
+
+  .hero,
+  .stats,
+  .quick-pages,
+  .panel,
+  .page-title,
+  .admin-toolbar {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  .hero {
+    text-align: center;
+    min-height: auto;
+  }
+
+  .hero__copy {
+    margin-inline: auto;
+  }
+
+  .hero__image {
+    display: none;
   }
 
   .stats {

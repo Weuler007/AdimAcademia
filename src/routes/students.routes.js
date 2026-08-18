@@ -2,9 +2,12 @@ const express = require("express");
 const pool = require("../config/database");
 const apiError = require("../utils/apiError");
 const { createEmailConfirmation } = require("../utils/emailConfirmation");
+const { ensureMemberEmailIsAvailable } = require("../utils/memberEmail");
+const { requireAdminPassword } = require("../middlewares/admin.middleware");
 
 const router = express.Router();
 
+// Lista alunos em ordem de cadastro para preencher a tabela da pagina.
 router.get("/", async (_req, res, next) => {
   try {
     const [students] = await pool.execute(
@@ -43,21 +46,24 @@ router.post("/", async (req, res, next) => {
       throw apiError("Nome completo e email sao obrigatorios");
     }
 
+    const availableEmail = await ensureMemberEmailIsAvailable(email);
+
     const [result] = await pool.execute(
       `INSERT INTO students (full_name, email, phone, birth_date)
        VALUES (:full_name, :email, :phone, :birth_date)`,
       {
         full_name,
-        email,
+        email: availableEmail,
         phone: phone || null,
         birth_date: birth_date || null
       }
     );
 
+    // Apos cadastrar, cria token e envia o link de confirmacao de email.
     await createEmailConfirmation({
       personType: "student",
       personId: result.insertId,
-      email,
+      email: availableEmail,
       name: full_name
     });
 
@@ -66,11 +72,16 @@ router.post("/", async (req, res, next) => {
       message: "Aluno cadastrado. Email de confirmacao enviado."
     });
   } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      next(apiError("Este email ja esta cadastrado", 409));
+      return;
+    }
+
     next(error);
   }
 });
 
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", requireAdminPassword, async (req, res, next) => {
   try {
     const { full_name, email, phone, birth_date, status } = req.body;
 
@@ -99,7 +110,7 @@ router.put("/:id", async (req, res, next) => {
   }
 });
 
-router.delete("/:id", async (req, res, next) => {
+router.delete("/:id", requireAdminPassword, async (req, res, next) => {
   try {
     const [result] = await pool.execute("DELETE FROM students WHERE id = :id", {
       id: req.params.id

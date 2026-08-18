@@ -4,6 +4,7 @@ const apiError = require("../utils/apiError");
 
 const router = express.Router();
 
+// Confirma o email a partir do token enviado para aluno ou professor.
 router.get("/confirm", async (req, res, next) => {
   const connection = await pool.getConnection();
 

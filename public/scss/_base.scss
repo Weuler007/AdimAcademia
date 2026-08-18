@@ -1,3 +1,6 @@
+@use "variables" as *;
+
+// Reset basico e estilos globais usados por todas as paginas.
 * {
   box-sizing: border-box;
 }
@@ -11,6 +14,15 @@ body {
     $color-bg;
   color: $color-text;
   font-family: $font-main;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 button,
@@ -34,10 +46,68 @@ td {
   padding: 0.95rem;
   border-bottom: 1px solid $color-line;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 th {
   color: $color-muted;
   font-size: 0.78rem;
   text-transform: uppercase;
+}
+
+@media (max-width: 700px) {
+  table,
+  thead,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    max-width: 420px;
+    margin-inline: auto;
+    border: 1px solid $color-line;
+    border-radius: $radius;
+    padding: 0.75rem;
+    background: rgba(3, 9, 18, 0.34);
+  }
+
+  tr + tr {
+    margin-top: 0.75rem;
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: minmax(92px, 38%) minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid $color-line;
+  }
+
+  td:last-child {
+    border-bottom: 0;
+  }
+
+  td::before {
+    content: attr(data-label);
+    color: $color-muted;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+}
+
+@media (max-width: 420px) {
+  td {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
 }

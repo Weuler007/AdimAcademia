@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alunos - GymForceproject</title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body data-page="students">
+    <div class="app-shell">
+      <!-- Menu lateral compartilhado entre as paginas do sistema. -->
+      <aside class="side-panel">
+        <div class="brand">
+          <span class="brand__mark">GF</span>
+          <div>
+            <strong>GymForceproject</strong>
+            <small>Core fitness system</small>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__item" href="/alunos.html" data-page-link="students">Alunos</a>
+          <a class="nav__item" href="/professores.html" data-page-link="teachers">Professores</a>
+          <a class="nav__item" href="/modalidades.html" data-page-link="modalities">Modalidades</a>
+          <a class="nav__item" href="/matriculas.html" data-page-link="enrollments">Matriculas</a>
+          <a class="nav__item" href="/admin.html">Admin CRUD</a>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <!-- Cabecalho da pagina atual. O data-page no body marca o item ativo do menu. -->
+        <header class="page-title">
+          <p class="eyebrow">Registro</p>
+          <h1>Alunos</h1>
+          <p>Cadastre alunos, confirme emails e acompanhe o status de cada registro.</p>
+        </header>
+
+        <section class="stats" id="stats"></section>
+
+        <!-- Formulario de registro enviado para POST /api/students. -->
+        <section class="panel is-visible">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Novo aluno</p>
+              <h2>Dados do aluno</h2>
+            </div>
+          </div>
+          <form class="form-grid" id="studentForm">
+            <input name="full_name" placeholder="Nome completo" required />
+            <input name="email" type="email" placeholder="Email" required />
+            <input name="phone" placeholder="Telefone" />
+            <input name="birth_date" type="date" />
+            <button type="submit">Cadastrar aluno</button>
+          </form>
+        </section>
+
+        <!-- Tabela preenchida dinamicamente pelo JavaScript com GET /api/students. -->
+        <section class="panel is-visible">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Lista</p>
+              <h2>Alunos registrados</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Nome</th><th>Email</th><th>Status</th><th>Email</th></tr>
+              </thead>
+              <tbody id="studentsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>

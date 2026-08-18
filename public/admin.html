@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin CRUD - GymForceproject</title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body data-page="admin">
+    <div class="app-shell">
+      <!-- Area administrativa: somente a senha correta libera criar, editar e excluir. -->
+      <aside class="side-panel">
+        <div class="brand">
+          <span class="brand__mark">GF</span>
+          <div>
+            <strong>GymForceproject</strong>
+            <small>Admin CRUD</small>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__item" href="/index.html">Inicio</a>
+          <a class="nav__item" href="/alunos.html">Alunos</a>
+          <a class="nav__item" href="/professores.html">Professores</a>
+          <a class="nav__item" href="/modalidades.html">Modalidades</a>
+          <a class="nav__item" href="/matriculas.html">Matriculas</a>
+          <a class="nav__item is-active" href="/admin.html">Admin CRUD</a>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <header class="page-title">
+          <p class="eyebrow">Permissao restrita</p>
+          <h1>Admin CRUD</h1>
+          <p>Use a senha administrativa para criar, editar e excluir registros.</p>
+        </header>
+
+        <section class="panel is-visible" id="adminGate">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Acesso</p>
+              <h2>Senha administrativa</h2>
+            </div>
+          </div>
+          <form class="form-grid" id="adminLoginForm">
+            <input name="password" type="password" placeholder="Digite a senha" required />
+            <button type="submit">Entrar</button>
+          </form>
+        </section>
+
+        <section class="admin-area" id="adminArea" hidden>
+          <div class="admin-toolbar">
+            <div>
+              <p class="eyebrow">Controle</p>
+              <h2>Painel de registros</h2>
+            </div>
+            <button class="ghost-button" type="button" id="adminLogout">Sair</button>
+          </div>
+
+          <section class="panel is-visible">
+            <div class="panel__header"><div><p class="eyebrow">Alunos</p><h2>CRUD de alunos</h2></div></div>
+            <form class="form-grid" id="adminStudentForm">
+              <input name="id" type="hidden" />
+              <input name="full_name" placeholder="Nome completo" required />
+              <input name="email" type="email" placeholder="Email" required />
+              <input name="phone" placeholder="Telefone" />
+              <input name="birth_date" type="date" />
+              <select name="status">
+                <option value="active">Ativo</option>
+                <option value="inactive">Inativo</option>
+              </select>
+              <button type="submit">Salvar aluno</button>
+            </form>
+            <div class="table-wrap">
+              <table><thead><tr><th>Nome</th><th>Email</th><th>Status</th><th>Acoes</th></tr></thead><tbody id="adminStudentsTable"></tbody></table>
+            </div>
+          </section>
+
+          <section class="panel is-visible">
+            <div class="panel__header"><div><p class="eyebrow">Professores</p><h2>CRUD de professores</h2></div></div>
+            <form class="form-grid" id="adminTeacherForm">
+              <input name="id" type="hidden" />
+              <input name="full_name" placeholder="Nome completo" required />
+              <input name="email" type="email" placeholder="Email" required />
+              <input name="phone" placeholder="Telefone" />
+              <input name="specialty" placeholder="Especialidade" required />
+              <select name="status">
+                <option value="active">Ativo</option>
+                <option value="inactive">Inativo</option>
+              </select>
+              <button type="submit">Salvar professor</button>
+            </form>
+            <div class="table-wrap">
+              <table><thead><tr><th>Nome</th><th>Email</th><th>Especialidade</th><th>Acoes</th></tr></thead><tbody id="adminTeachersTable"></tbody></table>
+            </div>
+          </section>
+
+          <section class="panel is-visible">
+            <div class="panel__header"><div><p class="eyebrow">Modalidades</p><h2>CRUD de modalidades</h2></div></div>
+            <form class="form-grid" id="adminModalityForm">
+              <input name="id" type="hidden" />
+              <select name="name" required>
+                <option value="">Escolha a modalidade</option>
+                <option value="Musculacao">Musculacao</option>
+                <option value="Natacao">Natacao</option>
+                <option value="Jiu jitsu">Jiu jitsu</option>
+                <option value="Muay Thai">Muay Thai</option>
+                <option value="Boxe">Boxe</option>
+              </select>
+              <input name="weekly_schedule" placeholder="Horario semanal" />
+              <input name="max_students" type="number" min="1" placeholder="Max. alunos" />
+              <select name="teacher_id" id="adminModalityTeacherSelect"></select>
+              <textarea name="description" placeholder="Descricao"></textarea>
+              <button type="submit">Salvar modalidade</button>
+            </form>
+            <div class="table-wrap">
+              <table><thead><tr><th>Modalidade</th><th>Professor</th><th>Horario</th><th>Acoes</th></tr></thead><tbody id="adminModalitiesTable"></tbody></table>
+            </div>
+          </section>
+
+          <section class="panel is-visible">
+            <div class="panel__header"><div><p class="eyebrow">Matriculas</p><h2>CRUD de matriculas</h2></div></div>
+            <form class="form-grid" id="adminEnrollmentForm">
+              <select name="student_id" id="adminEnrollmentStudentSelect" required></select>
+              <select name="modality_id" id="adminEnrollmentModalitySelect" required></select>
+              <button type="submit">Criar matricula</button>
+            </form>
+            <div class="table-wrap">
+              <table><thead><tr><th>Aluno</th><th>Modalidade</th><th>Status</th><th>Acoes</th></tr></thead><tbody id="adminEnrollmentsTable"></tbody></table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/js/api.js"></script>
+    <script src="/js/admin.js"></script>
+  </body>
+</html>

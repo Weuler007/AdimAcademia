@@ -10,6 +10,7 @@ const modalitiesRoutes = require("./src/routes/modalities.routes");
 const enrollmentsRoutes = require("./src/routes/enrollments.routes");
 const emailRoutes = require("./src/routes/email.routes");
 const { notFound, errorHandler } = require("./src/middlewares/error.middleware");
+const { requireAdminPassword } = require("./src/middlewares/admin.middleware");
 
 const app = express();
 const port = process.env.PORT || 3333;
@@ -20,6 +21,10 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "online", project: "GymForceproject" });
+});
+
+app.get("/api/admin/check", requireAdminPassword, (_req, res) => {
+  res.json({ authorized: true });
 });
 
 app.use("/api/students", studentsRoutes);
