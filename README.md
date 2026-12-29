@@ -104,7 +104,7 @@ Configure no `.env`:
 ADMIN_PASSWORD=uma_senha_forte
 ```
 
-Em desenvolvimento, se `ADMIN_PASSWORD` nao estiver definido, a senha padrao e `admin123`.
+Defina obrigatoriamente `ADMIN_PASSWORD` no `.env`; nao existe senha padrao e as rotas administrativas retornam erro se ela nao estiver configurada.
 
 ## Email
 
