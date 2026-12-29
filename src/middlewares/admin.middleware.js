@@ -1,11 +1,8 @@
 const apiError = require("../utils/apiError");
 
 function getAdminPassword() {
-  // Em desenvolvimento existe uma senha padrao para facilitar teste local.
-  // Em producao, defina ADMIN_PASSWORD no .env obrigatoriamente.
-  if (process.env.ADMIN_PASSWORD) return process.env.ADMIN_PASSWORD;
-  if (process.env.NODE_ENV !== "production") return "admin123";
-  return null;
+  // Sem senha padrao: defina ADMIN_PASSWORD no .env obrigatoriamente.
+  return process.env.ADMIN_PASSWORD || null;
 }
 
 function requireAdminPassword(req, _res, next) {
@@ -13,7 +10,7 @@ function requireAdminPassword(req, _res, next) {
   const providedPassword = req.get("X-Admin-Password");
 
   if (!configuredPassword) {
-    next(apiError("Senha administrativa nao configurada no servidor", 503));
+    next(apiError("Senha administrativa nao configurada no servidor. Defina ADMIN_PASSWORD no .env", 503));
     return;
   }
 
